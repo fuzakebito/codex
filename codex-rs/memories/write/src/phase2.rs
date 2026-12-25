@@ -316,6 +316,8 @@ mod agent {
             .codex_home
             .join(config.memories.version.directory_name());
         let mut agent_config = config.clone();
+        // Interactive role and delegation instructions do not apply to this internal worker.
+        agent_config.developer_instructions = None;
 
         agent_config.cwd = root.clone();
         // Consolidation threads must never feed back into phase-1 memory generation.

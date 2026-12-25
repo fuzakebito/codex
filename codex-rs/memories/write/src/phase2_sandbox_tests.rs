@@ -15,6 +15,28 @@ use std::sync::Arc;
 use tempfile::TempDir;
 
 #[tokio::test]
+async fn consolidation_drops_parent_developer_instructions() -> anyhow::Result<()> {
+    let server = start_mock_server().await;
+    let test = test_codex().build_with_auto_env(&server).await?;
+    let provider = create_model_provider(
+        test.config.model_provider.clone(),
+        Some(test.thread_manager.auth_manager()),
+    );
+    let mut parent = test.config.clone();
+    parent.developer_instructions = Some("Delegate work to the project worker.".to_string());
+    let worker = agent::get_config(
+        &parent,
+        parent.permissions.effective_permission_profile(),
+        provider.as_ref(),
+    )
+    .expect("agent config should be created");
+
+    assert_eq!(worker.developer_instructions, None);
+    test.codex.shutdown_and_wait().await?;
+    Ok(())
+}
+
+#[tokio::test]
 async fn consolidation_uses_canonical_parent_enforcement() -> anyhow::Result<()> {
     let server = start_mock_server().await;
     let home = Arc::new(TempDir::new()?);
