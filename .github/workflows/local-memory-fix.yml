@@ -25,8 +25,12 @@ jobs:
       - uses: ./.github/actions/setup-rusty-v8
         with:
           target: x86_64-pc-windows-msvc
+      # Release tags bump Cargo.toml but keep workspace crates at 0.0.0 in Cargo.lock.
       - working-directory: codex-rs
-        run: cargo build --locked --release --bin codex -j 4
+        run: |
+          cargo build --release --bin codex -j 4
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git diff -- Cargo.lock
       - working-directory: codex-rs
         run: cargo test --locked --release -p codex-memories-write --lib consolidation_ -j 4
       - run: ./codex-rs/target/release/codex.exe --version
