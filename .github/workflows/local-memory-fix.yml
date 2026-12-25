@@ -8,6 +8,7 @@ jobs:
   windows:
     runs-on: windows-latest
     env:
+      CARGO_HOME: 'D:\c'
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_RELEASE_LTO: 'false'
       CARGO_PROFILE_RELEASE_DEBUG: '0'
@@ -17,6 +18,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
+      - run: git config --global core.longpaths true
       - uses: ./.github/actions/setup-msvc-env
         with:
           target: x86_64-pc-windows-msvc
