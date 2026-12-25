@@ -1,0 +1,35 @@
+name: Windows memory isolation
+on:
+  push:
+    branches: [fix/memory-consolidation-instructions]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_DEBUG: '0'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+      LIBSQLITE3_FLAGS: SQLITE_DISABLE_INTRINSIC
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-msvc-env
+        with:
+          target: x86_64-pc-windows-msvc
+      - uses: ./.github/actions/setup-rusty-v8
+        with:
+          target: x86_64-pc-windows-msvc
+      - working-directory: codex-rs
+        run: cargo build --locked --release --bin codex -j 4
+      - working-directory: codex-rs
+        run: cargo test --locked --release -p codex-memories-write --lib consolidation_ -j 4
+      - run: ./codex-rs/target/release/codex.exe --version
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: codex-windows
+          path: codex-rs/target/release/codex.exe
+          if-no-files-found: error
